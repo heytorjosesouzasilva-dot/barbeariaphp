@@ -33,15 +33,6 @@ $paginaAtiva = 'index';
       </div>
     <?php } ?>
   </div>
-
-  <div class="aviso">
-    <h3 style="margin-bottom:8px;">📈 Área preparada para gráficos</h3>
-    <p>
-      Este espaço receberá os gráficos de faturamento, despesas e comissões
-      quando o módulo <strong>Financeiro</strong> for implementado em uma
-      próxima etapa.
-    </p>
-  </div>
 </main>
 
 </body>
