@@ -1,0 +1,163 @@
+/* ===================== BASE ===================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f4f6f9;
+  color: #333;
+}
+
+/* ===================== MENU SUPERIOR ===================== */
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #1f2937;
+  padding: 0 20px;
+  flex-wrap: wrap;
+}
+.topnav a {
+  color: #cbd5e1;
+  text-decoration: none;
+  padding: 16px 14px;
+  border-bottom: 3px solid transparent;
+  transition: all .2s;
+}
+.topnav a:hover,
+.topnav a.ativo { color: #fff; border-bottom-color: #f59e0b; }
+.topnav a.marca { font-weight: bold; color: #f59e0b; font-size: 1.1rem; margin-right: 20px; }
+
+/* ===================== CONTEÚDO ===================== */
+.conteudo { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+h1 { color: #1f2937; margin-bottom: 8px; }
+.subtitulo { color: #6b7280; margin-bottom: 25px; }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* ===================== CARDS DASHBOARD ===================== */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin-bottom: 30px;
+}
+.card {
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,.08);
+}
+.card h3 {
+  font-size: .8rem;
+  color: #6b7280;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.card p { font-size: 1.6rem; font-weight: bold; color: #f59e0b; }
+
+.aviso {
+  background: #fff7ed;
+  border-left: 4px solid #f59e0b;
+  padding: 15px 18px;
+  border-radius: 5px;
+  color: #7c2d12;
+  line-height: 1.6;
+}
+
+/* ===================== TABELA ===================== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px rgba(0,0,0,.08);
+}
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+th {
+  background: #f9fafb;
+  color: #374151;
+  font-size: .85rem;
+  text-transform: uppercase;
+}
+tr:hover { background: #f9fafb; }
+td.vazio { text-align: center; color: #9ca3af; padding: 25px; }
+
+/* ===================== BOTÕES ===================== */
+.btn {
+  display: inline-block;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: .9rem;
+  text-decoration: none;
+  transition: all .2s;
+}
+.btn-primary  { background: #f59e0b; color: #fff; }
+.btn-primary:hover  { background: #d97706; }
+.btn-danger   { background: #ef4444; color: #fff; }
+.btn-danger:hover   { background: #dc2626; }
+.btn-secondary { background: #6b7280; color: #fff; }
+.btn-secondary:hover { background: #4b5563; }
+.btn-sm { padding: 5px 10px; font-size: .8rem; margin-right: 4px; }
+
+/* ===================== FORMULÁRIO ===================== */
+.formulario {
+  background: #fff;
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,.08);
+  margin-bottom: 25px;
+}
+.formulario h3 { color: #1f2937; margin-bottom: 18px; }
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+  font-size: .9rem;
+}
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 5px;
+  font-size: .95rem;
+}
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #f59e0b;
+}
+.acoes { display: flex; gap: 8px; margin-top: 5px; }
+
+/* ===================== MENSAGENS ===================== */
+.msg {
+  padding: 12px 15px;
+  border-radius: 5px;
+  margin-bottom: 15px;
+  display: none;
+}
+.msg.ok   { background: #d1fae5; color: #065f46; display: block; }
+.msg.erro { background: #fee2e2; color: #991b1b; display: block; }
+
+/* ===================== RESPONSIVO ===================== */
+@media (max-width: 700px) {
+  .form-row { grid-template-columns: 1fr; }
+  .topnav a { padding: 12px 10px; font-size: .9rem; }
+}
