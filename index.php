@@ -10,17 +10,9 @@ $cards = array(
     'Agendamentos Hoje' => array(valor("SELECT COUNT(*) FROM agendamento WHERE DATE(data_hora)=CURDATE()"), 'para hoje')
 );
 
+$titulo = 'Dashboard';
 $paginaAtiva = 'index';
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-  <meta charset="UTF-8">
-  <title>Dashboard - BarberManager</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
 <?php include("menu.php"); ?>
 
 <main class="conteudo">

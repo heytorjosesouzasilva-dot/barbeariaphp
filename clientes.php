@@ -45,10 +45,6 @@ if (isset($_GET['listar'])) {
         if ($c['data_nascimento']) {
             $nasc = date('d/m/Y', strtotime($c['data_nascimento']));
         }
-        $mailTela = $mail;
-        if ($mail == '') { $mailTela = '-'; }
-        $cpfTela = $cpf;
-        if ($cpf == '') { $cpfTela = '-'; }
 
         // cor da etiqueta e botão de resgate (a partir de 10 pontos)
         $tipoBadge = 'info';
@@ -67,8 +63,8 @@ if (isset($_GET['listar'])) {
                 <td>{$c['id']}</td>
                 <td>$nome</td>
                 <td>$tel</td>
-                <td>$mailTela</td>
-                <td>$cpfTela</td>
+                <td>" . ($mail == '' ? '-' : $mail) . "</td>
+                <td>" . ($cpf == '' ? '-' : $cpf) . "</td>
                 <td>$nasc</td>
                 <td>$badge</td>
                 <td>
@@ -96,12 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cpf      = preg_replace('/\D/', '', $_POST['cpf']); // só números
 
         if ($nome === '' || $telefone === '') {
-            echo "ERRO:Nome e telefone são obrigatórios.";
-            exit;
+            die("ERRO:Nome e telefone são obrigatórios.");
         }
         if ($cpf !== '' && strlen($cpf) !== 11) {
-            echo "ERRO:CPF deve ter 11 dígitos.";
-            exit;
+            die("ERRO:CPF deve ter 11 dígitos.");
         }
 
         // Campos opcionais vazios viram NULL (respeita a UNIQUE)
@@ -123,22 +117,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $acaoFeita = "cadastrado";
         }
-        if ($ok) {
-            echo "OK:Cliente $acaoFeita com sucesso!";
-        } else {
-            echo "ERRO:" . mysqli_error($conexao);
-        }
-        exit;
+        responder($ok, "Cliente $acaoFeita com sucesso!", mysqli_error($conexao));
     }
 
     if ($acao === 'excluir') {
         $ok = consulta("DELETE FROM pessoa WHERE id_pessoa=?", "i", (int)$_POST['id']);
-        if ($ok) {
-            echo "OK:Cliente excluído com sucesso!";
-        } else {
-            echo "ERRO:Não é possível excluir (possui agendamentos vinculados).";
-        }
-        exit;
+        responder($ok, "Cliente excluído com sucesso!", "Não é possível excluir (possui agendamentos vinculados).");
     }
 
     // Resgatar: troca 10 pontos por 1 corte grátis
@@ -148,31 +132,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cliente = $resPontos ? mysqli_fetch_assoc($resPontos) : null;
 
         if (!$cliente || (int)$cliente['pontos'] < 10) {
-            echo "ERRO:Cliente não possui pontos suficientes (mínimo 10).";
-            exit;
+            die("ERRO:Cliente não possui pontos suficientes (mínimo 10).");
         }
         $ok = consulta("UPDATE cliente SET pontos = pontos - 10 WHERE id=?", "i", $id);
-        if ($ok) {
-            echo "OK:Resgate registrado! Corte grátis liberado (10 pontos deduzidos).";
-        } else {
-            echo "ERRO:Não foi possível registrar o resgate.";
-        }
-        exit;
+        responder($ok, "Resgate registrado! Corte grátis liberado (10 pontos deduzidos).", "Não foi possível registrar o resgate.");
     }
 }
 
+$titulo = 'Clientes';
 $paginaAtiva = 'clientes';
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clientes - BarberManager</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
 <?php include("menu.php"); ?>
 
 <main class="conteudo">
@@ -229,9 +198,6 @@ $paginaAtiva = 'clientes';
 </main>
 
 <script>
-function atualizar() {
-  carregar("listar=1&busca=" + encodeURIComponent(document.getElementById("busca").value), "tabela");
-}
 function excluir(id) { confirmarEnvio("Excluir este cliente?", "excluir", id); }
 function resgatar(id) { confirmarEnvio("Resgatar 10 pontos por 1 corte grátis?", "resgatar", id); }
 

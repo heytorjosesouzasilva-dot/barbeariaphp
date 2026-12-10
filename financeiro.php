@@ -20,7 +20,7 @@ if (isset($_GET['listar_receitas'])) {
                 <td>" . date('d/m/Y H:i', strtotime($r['data_pagamento'])) . "</td>
                 <td>#{$r['id_agendamento']} — " . h($r['cliente']) . "</td>
                 <td>" . h($r['forma_pagamento']) . "</td>
-                <td style='color:#065f46; font-weight:600;'>R$ " . number_format($r['valor_pago'], 2, ',', '.') . "</td>
+                <td style='color:#065f46; font-weight:600;'>" . dinheiro($r['valor_pago']) . "</td>
               </tr>";
     }
     exit;
@@ -41,7 +41,7 @@ if (isset($_GET['listar_despesas'])) {
                 <td>" . date('d/m/Y', strtotime($d['data_registro'])) . "</td>
                 <td>$descricao</td>
                 <td>$tipo</td>
-                <td style='color:#991b1b; font-weight:600;'>R$ " . number_format($d['valor'], 2, ',', '.') . "</td>
+                <td style='color:#991b1b; font-weight:600;'>" . dinheiro($d['valor']) . "</td>
                 <td>
                   <button class='btn btn-primary btn-sm' data-id='{$d['id_despesa']}' data-descricao='$descricao'
                           data-valor='{$d['valor']}' data-data_registro='{$d['data_registro']}'
@@ -65,8 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $tipo      = trim($_POST['tipo_despesa']);
 
         if ($descricao === '' || $valor <= 0 || $tipo === '') {
-            echo "ERRO:Preencha descrição, valor e tipo.";
-            exit;
+            die("ERRO:Preencha descrição, valor e tipo.");
         }
 
         if ($id > 0) {
@@ -76,22 +75,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ok = consulta("INSERT INTO despesa (descricao, valor, data_registro, tipo_despesa) VALUES (?, ?, ?, ?)",
                            "sdss", $descricao, $valor, $data, $tipo);
         }
-        if ($ok) {
-            echo "OK:Despesa salva com sucesso!";
-        } else {
-            echo "ERRO:" . mysqli_error($conexao);
-        }
-        exit;
+        responder($ok, "Despesa salva com sucesso!", mysqli_error($conexao));
     }
 
     if ($acao === 'excluir_despesa') {
         $ok = consulta("DELETE FROM despesa WHERE id_despesa=?", "i", (int)$_POST['id']);
-        if ($ok) {
-            echo "OK:Despesa excluída com sucesso!";
-        } else {
-            echo "ERRO:Não é possível excluir (pode estar vinculada a um serviço).";
-        }
-        exit;
+        responder($ok, "Despesa excluída com sucesso!", "Não é possível excluir (pode estar vinculada a um serviço).");
     }
 }
 
@@ -102,18 +91,9 @@ $despesasMes = valor("SELECT COALESCE(SUM(valor), 0) FROM despesa
     WHERE DATE_FORMAT(data_registro, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')");
 $saldo = $receitasMes - $despesasMes;
 
+$titulo = 'Financeiro';
 $paginaAtiva = 'financeiro';
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Financeiro - BarberManager</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
 <?php include("menu.php"); ?>
 
 <main class="conteudo">
@@ -128,17 +108,17 @@ $paginaAtiva = 'financeiro';
   <div class="cards">
     <div class="card">
       <h3>Receitas do Mês</h3>
-      <p style="color:#065f46;">R$ <?= number_format($receitasMes, 2, ',', '.') ?></p>
+      <p style="color:#065f46;"><?= dinheiro($receitasMes) ?></p>
       <small>pagamentos registrados</small>
     </div>
     <div class="card">
       <h3>Despesas do Mês</h3>
-      <p style="color:#991b1b;">R$ <?= number_format($despesasMes, 2, ',', '.') ?></p>
+      <p style="color:#991b1b;"><?= dinheiro($despesasMes) ?></p>
       <small>custos lançados</small>
     </div>
     <div class="card">
       <h3>Saldo do Mês</h3>
-      <p style="color:<?= $saldo >= 0 ? '#065f46' : '#991b1b' ?>;">R$ <?= number_format($saldo, 2, ',', '.') ?></p>
+      <p style="color:<?= $saldo >= 0 ? '#065f46' : '#991b1b' ?>;"><?= dinheiro($saldo) ?></p>
       <small><?= $saldo >= 0 ? 'positivo' : 'negativo' ?></small>
     </div>
   </div>

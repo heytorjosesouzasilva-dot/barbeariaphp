@@ -36,7 +36,7 @@ if (isset($_GET['listar'])) {
                 <td>" . h($a['cliente']) . "</td>
                 <td>" . h($a['barbeiro']) . "</td>
                 <td>" . h($a['servicos']) . "</td>
-                <td>R$ " . number_format($a['total'], 2, ',', '.') . "</td>
+                <td>" . dinheiro($a['total']) . "</td>
                 <td>" . badge(ucfirst($status), $badge[$status]) . "</td>
                 <td>
                   <button class='btn btn-primary btn-sm' data-id='{$a['id_agendamento']}'
@@ -62,14 +62,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $status      = $_POST['status'];
 
         // serviços marcados nas caixinhas
-        $servicos = array();
-        if (isset($_POST['servicos'])) {
-            $servicos = $_POST['servicos'];
-        }
+        $servicos = isset($_POST['servicos']) ? $_POST['servicos'] : array();
 
         if ($id_cliente <= 0 || $id_barbeiro <= 0 || $data_hora === '' || empty($servicos)) {
-            echo "ERRO:Selecione cliente, barbeiro, data/hora e ao menos um serviço.";
-            exit;
+            die("ERRO:Selecione cliente, barbeiro, data/hora e ao menos um serviço.");
         }
 
         // O campo datetime-local manda "2024-06-14T14:00" → viramos "2024-06-14 14:00:00"
@@ -97,10 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             INNER JOIN servico s ON s.id_servico = ags.id_servico
                             WHERE ags.id_agendamento = $id");
 
-            $jaPago = false;
-            if (valor("SELECT COUNT(*) FROM pagamento WHERE id_agendamento = $id") > 0) {
-                $jaPago = true;
-            }
+            $jaPago = valor("SELECT COUNT(*) FROM pagamento WHERE id_agendamento = $id") > 0;
 
             consulta("INSERT INTO pagamento (id_agendamento, forma_pagamento, valor_pago) VALUES (?, 'Dinheiro', ?)
                       ON DUPLICATE KEY UPDATE valor_pago = VALUES(valor_pago)", "id", $id, $total);
@@ -118,15 +111,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int)$_POST['id'];
         consulta("DELETE FROM pagamento WHERE id_agendamento=?", "i", $id); // o pagamento é apagado antes
         $ok = consulta("DELETE FROM agendamento WHERE id_agendamento=?", "i", $id);
-        if ($ok) {
-            echo "OK:Agendamento excluído com sucesso!";
-        } else {
-            echo "ERRO:Não foi possível excluir.";
-        }
-        exit;
+        responder($ok, "Agendamento excluído com sucesso!", "Não foi possível excluir.");
     }
 }
 
+$titulo = 'Agendamentos';
 $paginaAtiva = 'agendamentos';
 
 // Opções dos <select> e das caixinhas de serviços
@@ -134,16 +123,6 @@ $clientes  = consulta("SELECT c.id, p.nome FROM cliente c INNER JOIN pessoa p ON
 $barbeiros = consulta("SELECT b.id, p.nome FROM barbeiro b INNER JOIN pessoa p ON p.id_pessoa = b.id ORDER BY p.nome");
 $servicos  = consulta("SELECT id_servico, nome, preco_base FROM servico WHERE ativo = 1 ORDER BY nome");
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agendamentos - BarberManager</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
 <?php include("menu.php"); ?>
 
 <main class="conteudo">
@@ -206,7 +185,7 @@ $servicos  = consulta("SELECT id_servico, nome, preco_base FROM servico WHERE at
             <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:.92rem;">
               <input type="checkbox" name="servicos[]" value="<?= $s['id_servico'] ?>">
               <?= h($s['nome']) ?>
-              <span style="margin-left:auto; color:#f59e0b; font-weight:600; font-size:.82rem;">R$ <?= number_format($s['preco_base'], 2, ',', '.') ?></span>
+              <span style="margin-left:auto; color:#f59e0b; font-weight:600; font-size:.82rem;"><?= dinheiro($s['preco_base']) ?></span>
             </label>
           <?php } ?>
         </div>
@@ -237,9 +216,6 @@ $servicos  = consulta("SELECT id_servico, nome, preco_base FROM servico WHERE at
 </main>
 
 <script>
-function atualizar() {
-  carregar("listar=1&busca=" + encodeURIComponent(document.getElementById("busca").value), "tabela");
-}
 function excluir(id) {
   confirmarEnvio("Excluir este agendamento? Se houver pagamento vinculado, ele também será removido.", "excluir", id);
 }
