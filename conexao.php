@@ -60,6 +60,21 @@ function valor($sql) {
     return 0;
 }
 
+// Formata um valor em reais. Ex.: 1234.5 → "R$ 1.234,50"
+function dinheiro($v) {
+    return "R$ " . number_format($v, 2, ',', '.');
+}
+
+// Responde ao JavaScript ("OK:mensagem" ou "ERRO:mensagem") e encerra a página
+function responder($ok, $msgOk, $msgErro) {
+    if ($ok) {
+        echo "OK:$msgOk";
+    } else {
+        echo "ERRO:$msgErro";
+    }
+    exit;
+}
+
 // Etiqueta colorida. O style.css da barbearia não tem .badge, então o estilo vai direto na etiqueta.
 // $tipo: info, primary, ok, erro ou aviso
 function badge($texto, $tipo) {

@@ -1,4 +1,6 @@
 <?php
+// Topo de TODAS as páginas internas: <head> + menu + JavaScript comum.
+// Antes de incluir, a página define $titulo e $paginaAtiva.
 $nomeUsuario = $_SESSION['usuario_nome'];
 $paginas = array(
     'index'        => 'Início',
@@ -9,6 +11,16 @@ $paginas = array(
     'clientes'     => 'Clientes'
 );
 ?>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><?= $titulo ?> - BarberManager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
 <nav class="topnav">
   <a href="index.php" class="marca">💈 BarberManager</a>
   <?php
@@ -41,6 +53,11 @@ function carregar(parametros, idTabela) {
   fetch(location.pathname + "?" + parametros)
     .then(function(r) { return r.text(); })
     .then(function(html) { document.getElementById(idTabela).innerHTML = html; });
+}
+
+// Recarrega a lista usando o campo de busca (o Financeiro troca por outra)
+function atualizar() {
+  carregar("listar=1&busca=" + encodeURIComponent(document.getElementById("busca").value), "tabela");
 }
 
 // O que fazer depois de salvar/excluir (o Financeiro troca por um reload da página)

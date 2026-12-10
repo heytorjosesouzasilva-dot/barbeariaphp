@@ -11,12 +11,11 @@ if (isset($_GET['listar'])) {
     }
     while ($s = mysqli_fetch_assoc($res)) {
         $nome = h($s['nome']);
-        $ativo = "Não";
-        if ($s['ativo'] == 1) { $ativo = "Sim"; }
+        $ativo = $s['ativo'] == 1 ? "Sim" : "Não";
         echo "<tr>
                 <td>{$s['id_servico']}</td>
                 <td>$nome</td>
-                <td>R$ " . number_format($s['preco_base'], 2, ',', '.') . "</td>
+                <td>" . dinheiro($s['preco_base']) . "</td>
                 <td>{$s['duracao_minutos']} min</td>
                 <td>$ativo</td>
                 <td>
@@ -42,8 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ativo   = (int)$_POST['ativo'];
 
         if ($nome === '' || $preco < 0 || $duracao <= 0) {
-            echo "ERRO:Preencha nome, preço e duração corretamente.";
-            exit;
+            die("ERRO:Preencha nome, preço e duração corretamente.");
         }
 
         if ($id > 0) {
@@ -53,37 +51,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ok = consulta("INSERT INTO servico (nome, preco_base, duracao_minutos, ativo) VALUES (?, ?, ?, ?)",
                            "sdii", $nome, $preco, $duracao, $ativo);
         }
-        if ($ok) {
-            echo "OK:Serviço salvo com sucesso!";
-        } else {
-            echo "ERRO:" . mysqli_error($conexao);
-        }
-        exit;
+        responder($ok, "Serviço salvo com sucesso!", mysqli_error($conexao));
     }
 
     if ($acao === 'excluir') {
         $ok = consulta("DELETE FROM servico WHERE id_servico=?", "i", (int)$_POST['id']);
-        if ($ok) {
-            echo "OK:Serviço excluído com sucesso!";
-        } else {
-            echo "ERRO:Não é possível excluir (pode estar em uso em agendamentos).";
-        }
-        exit;
+        responder($ok, "Serviço excluído com sucesso!", "Não é possível excluir (pode estar em uso em agendamentos).");
     }
 }
 
+$titulo = 'Serviços';
 $paginaAtiva = 'servicos';
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Serviços - BarberManager</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
 <?php include("menu.php"); ?>
 
 <main class="conteudo">
@@ -143,9 +122,6 @@ $paginaAtiva = 'servicos';
 </main>
 
 <script>
-function atualizar() {
-  carregar("listar=1&busca=" + encodeURIComponent(document.getElementById("busca").value), "tabela");
-}
 function excluir(id) { confirmarEnvio("Excluir este serviço?", "excluir", id); }
 
 iniciar();

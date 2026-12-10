@@ -19,16 +19,12 @@ if (isset($_GET['listar'])) {
         $tel = h($f['telefone']);
         $mail = h($f['email']);
         $espec = h($f['especialidade']);
-        $mailTela = $mail;
-        if ($mail == '') { $mailTela = '-'; }
-        $especTela = $espec;
-        if ($espec == '') { $especTela = '-'; }
         echo "<tr>
                 <td>{$f['id']}</td>
                 <td>$nome</td>
                 <td>$tel</td>
-                <td>$mailTela</td>
-                <td>$especTela</td>
+                <td>" . ($mail == '' ? '-' : $mail) . "</td>
+                <td>" . ($espec == '' ? '-' : $espec) . "</td>
                 <td>" . number_format($f['percentual_comissao'], 2, ',', '.') . "%</td>
                 <td>
                   <button class='btn btn-primary btn-sm' data-id='{$f['id']}' data-nome='$nome' data-telefone='$tel'
@@ -54,8 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $comissao      = (float)$_POST['percentual_comissao'];
 
         if ($nome === '' || $telefone === '') {
-            echo "ERRO:Nome e telefone são obrigatórios.";
-            exit;
+            die("ERRO:Nome e telefone são obrigatórios.");
         }
         if ($email === '') {
             $email = null; // e-mail vazio vira NULL (evita conflito na UNIQUE)
@@ -75,37 +70,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $acaoFeita = "cadastrado";
         }
-        if ($ok) {
-            echo "OK:Funcionário $acaoFeita com sucesso!";
-        } else {
-            echo "ERRO:" . mysqli_error($conexao);
-        }
-        exit;
+        responder($ok, "Funcionário $acaoFeita com sucesso!", mysqli_error($conexao));
     }
 
     if ($acao === 'excluir') {
         $ok = consulta("DELETE FROM pessoa WHERE id_pessoa=?", "i", (int)$_POST['id']);
-        if ($ok) {
-            echo "OK:Funcionário excluído com sucesso!";
-        } else {
-            echo "ERRO:Não é possível excluir (possui agendamentos vinculados).";
-        }
-        exit;
+        responder($ok, "Funcionário excluído com sucesso!", "Não é possível excluir (possui agendamentos vinculados).");
     }
 }
 
+$titulo = 'Funcionários';
 $paginaAtiva = 'funcionarios';
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Funcionários - BarberManager</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
 <?php include("menu.php"); ?>
 
 <main class="conteudo">
@@ -165,9 +141,6 @@ $paginaAtiva = 'funcionarios';
 </main>
 
 <script>
-function atualizar() {
-  carregar("listar=1&busca=" + encodeURIComponent(document.getElementById("busca").value), "tabela");
-}
 function excluir(id) { confirmarEnvio("Excluir este funcionário?", "excluir", id); }
 
 iniciar();
